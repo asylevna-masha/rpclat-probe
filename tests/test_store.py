@@ -46,6 +46,15 @@ class StoreTests(unittest.TestCase):
         row = self.connection.execute("SELECT recorded_at FROM runs").fetchone()
         self.assertIn("T", row["recorded_at"])
 
+    def test_save_results_returns_row_count(self):
+        written = save_results(
+            self.connection,
+            [sample("http://a"), sample("http://b", latency=30.0)],
+        )
+        self.assertEqual(written, 2)
+        total = self.connection.execute("SELECT COUNT(*) FROM runs").fetchone()[0]
+        self.assertEqual(total, 2)
+
 
 if __name__ == "__main__":
     unittest.main()
